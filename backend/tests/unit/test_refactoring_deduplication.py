@@ -12,7 +12,7 @@ from app.services.portfolio_service import (
     _calculate_weighted_average_costs_from_txs,
     get_security_overview_details,
 )
-from app.api.portfolio import TX_HEADER_MAP, DIV_HEADER_MAP
+from app.services.csv_import_service import TX_HEADER_MAP, DIV_HEADER_MAP
 from app.schemas.portfolio import DividendImportConfirmRow
 
 
