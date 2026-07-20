@@ -23,12 +23,28 @@ REPO_NAME="asset-nav-images"
 SERVICE_NAME="asset-navigator-poc"
 IMAGE_TAG="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPO_NAME}/${SERVICE_NAME}:latest"
 
+# スクリプトの場所からプロジェクトルートへ移動
+ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
+
+# ログイン画面のパスワードとして使う APP_API_KEY を backend/.env から取得
+# (コンテナイメージには含めず、デプロイ実行時にローカルの .env から値を読み取って
+#  Cloud Run の環境変数として渡す)
+ENV_FILE="${ROOT_DIR}/backend/.env"
+if [ -z "${APP_API_KEY:-}" ] && [ -f "$ENV_FILE" ]; then
+    APP_API_KEY=$(grep -E '^APP_API_KEY=' "$ENV_FILE" | tail -n1 | cut -d'=' -f2-)
+fi
+
+if [ -z "${APP_API_KEY:-}" ]; then
+    echo "エラー: APP_API_KEY が取得できませんでした。"
+    echo "backend/.env に 'APP_API_KEY=<ログインパスワード>' を設定するか、"
+    echo "デプロイ前に 'export APP_API_KEY=<ログインパスワード>' を実行してください。"
+    exit 1
+fi
+
 echo "=== 統一コンテナのビルドと Cloud Run へのデプロイを開始します ==="
 
 # 1. ローカル Docker ビルド
 echo "[1/3] ルートの Dockerfile を使用して統合コンテナイメージをビルドしています..."
-# スクリプトの場所からプロジェクトルートへ移動
-ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT_DIR"
 
 docker build -t "$IMAGE_TAG" -f Dockerfile .
@@ -50,6 +66,7 @@ gcloud run deploy "$SERVICE_NAME" \
     --memory=512Mi \
     --cpu=1 \
     --max-instances=1 \
+    --set-env-vars="APP_API_KEY=${APP_API_KEY}" \
     --project="$PROJECT_ID"
 
 # 4. Artifact Registry の古いイメージ（タグ無し）を削除してクリーンアップ

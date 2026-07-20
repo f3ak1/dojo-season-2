@@ -6,10 +6,10 @@ Asset Navigator は、ポートフォリオ（持高・配当）、投資アド�
 
 ## 1. ディレクトリ構成
 
-本プロジェクトはモノレポ構成となっており、フロントエンドとバックエンドのコードベースが明確に分かれています。
+本プロジェクトはモノレポ構成となっており、フロントエンドとバックエンドのコードベースが分かれています。
 
 ```
-asset-navigator/
+dojo-season-2/
 ├── backend/                  # Python (FastAPI) バックエンド
 │   ├── app/                  # アプリケーションロジック (API, Models, Services, Tasks)
 │   ├── alembic/              # データベースマイグレーション
@@ -21,8 +21,7 @@ asset-navigator/
 │   │   ├── api/              # APIクライアント
 │   │   └── store/            # 状態管理 (Zustand)
 │   └── public/
-├── tools/                    # DBデータインポート/エクスポート CLI ツール
-└── docs/                     # 各種設計書・仕様書 (Requirements, Architecture, Design)
+└── docs/                     # 各種設計書・仕様書 (Overview, Architecture, Design)
 ```
 
 ---
@@ -38,6 +37,8 @@ Python v3.10以降推奨。仮想環境を使用してパッケージをイン�
    python -m venv .venv
    source .venv/bin/activate
    pip install -r requirements.txt
+   # または uv を使用する場合:
+   # uv pip install -r requirements.txt
    ```
 
 2. **環境変数の初期化:**
@@ -84,32 +85,29 @@ Node.js v18/v20 LTS 推奨。
 
 ---
 
-## 4. フロントエンド・バックエンドの一括起動（開発用）
+## 4. 開発用起動手順
 
-初回のみ各ディレクトリでセットアップ（依存パッケージのインストールやDBマイグレーションなど）を完了させた後、プロジェクトのルートディレクトリで以下のスクリプトを実行することで、フロントエンドとバックエンドの開発サーバーを同時に起動できます。
+ローカルでの開発・動作確認時には、以下の2つのターミナルを立ち上げて並行稼働させてください。
 
-```bash
-./dev.sh
-```
-
-* **スクリプトの動作:** バックエンド (`uvicorn`) とフロントエンド (`vite`) をバックグラウンドで並行起動します。`Ctrl+C` などでスクリプトの実行を終了すると、起動した両方のサーバープロセスが自動的にまとめて安全に停止します。
+1. **ターミナル 1 (バックエンド):**
+   ```bash
+   cd backend
+   source .venv/bin/activate
+   uvicorn app.main:app --reload --port 8000
+   ```
+2. **ターミナル 2 (フロントエンド):**
+   ```bash
+   cd frontend
+   npm run dev
+   ```
 
 ---
 
 ## 5. 設計・仕様ドキュメント
 
-詳細な設計思想や要件定義については、`docs` ディレクトリ以下のマークダウンをご確認ください。
-* **システム要件:** [システム要件定義書.md](file:///home/fumiaki/devspace/asset-navigator/docs/00_system_requirements/%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E6%9B%B8.md)
-* **システム構成・アーキテクチャ:** [アーキテクチャ設計書.md](file:///home/fumiaki/devspace/asset-navigator/docs/02_architecture/%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
-* **API仕様:** [API設計書.md](file:///home/fumiaki/devspace/asset-navigator/docs/04_api/API%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
-* **クラス・モジュール設計:** [クラスモジュール設計書.md](file:///home/fumiaki/devspace/asset-navigator/docs/05_class_module/%E3%82%AF%E3%83%A9%E3%82%B9%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
-* **非機能要件・セキュリティ:** [非機能設計書.md](file:///home/fumiaki/devspace/asset-navigator/docs/08_nonfunctional/%E9%9D%9E%E6%A9%9F%E8%83%BD%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
-
----
-
-## 6. データベースインポート・エクスポートツール (`db_tool.py`)
-
-SQLite データベースに対して、コマンドラインから直接データをインポート・エクスポートするためのユーティリティが `tools/` ディレクトリ配下に備えられています。
-テストデータの流し込みや、一括でのデータ移行（Delete/Insert など）が可能です。
-
-詳細なオプションや CSV 仕様については、[tools/README.md](file:///home/fumiaki/devspace/asset-navigator/tools/README.md) をご参照ください。
+詳細な設計思想や仕様定義については、`docs` ディレクトリ以下のマークダウンをご確認ください。
+* **システム概要:** [システム概要設計書.md](file:///home/fumiaki/devspace/dojo-season-2/docs/01_system_overview/%E3%82%B7%E3%83%86%E3%83%A0%E6%A6%81%E7%B4%A0%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
+* **システム構成・アーキテクチャ:** [アーキテクチャ設計書.md](file:///home/fumiaki/devspace/dojo-season-2/docs/02_architecture/%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
+* **API仕様:** [API設計書.md](file:///home/fumiaki/devspace/dojo-season-2/docs/04_api/API%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
+* **クラス・モジュール設計:** [クラスモジュール設計書.md](file:///home/fumiaki/devspace/dojo-season-2/docs/05_class_module/%E3%82%AF%E3%83%A9%E3%82%B9%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
+* **非機能要件・セキュリティ:** [非機能設計書.md](file:///home/fumiaki/devspace/dojo-season-2/docs/08_nonfunctional/%E9%9D%9E%E6%A9%9F%E8%83%BD%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
