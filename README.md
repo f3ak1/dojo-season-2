@@ -98,12 +98,12 @@ Node.js v18/v20 LTS 推奨。
 
 ## 5. 設計・仕様ドキュメント
 
-詳細な設計思想や要件定義については、`docs2` ディレクトリ以下のマークダウンをご確認ください。
-* **システム要件:** [システム要件定義書.md](file:///home/fumiaki/devspace/asset-navigator/docs2/00_system_requirements/%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E6%9B%B8.md)
-* **システム構成・アーキテクチャ:** [アーキテクチャ設計書.md](file:///home/fumiaki/devspace/asset-navigator/docs2/02_architecture/%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
-* **API仕様:** [API設計書.md](file:///home/fumiaki/devspace/asset-navigator/docs2/04_api/API%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
-* **クラス・モジュール設計:** [クラスモジュール設計書.md](file:///home/fumiaki/devspace/asset-navigator/docs2/05_class_module/%E3%82%AF%E3%83%A9%E3%82%B9%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
-* **非機能要件・セキュリティ:** [非機能設計書.md](file:///home/fumiaki/devspace/asset-navigator/docs2/08_nonfunctional/%E9%9D%9E%E6%A9%9F%E8%83%BD%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
+詳細な設計思想や要件定義については、`docs` ディレクトリ以下のマークダウンをご確認ください。
+* **システム要件:** [システム要件定義書.md](file:///home/fumiaki/devspace/asset-navigator/docs/00_system_requirements/%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E6%9B%B8.md)
+* **システム構成・アーキテクチャ:** [アーキテクチャ設計書.md](file:///home/fumiaki/devspace/asset-navigator/docs/02_architecture/%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
+* **API仕様:** [API設計書.md](file:///home/fumiaki/devspace/asset-navigator/docs/04_api/API%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
+* **クラス・モジュール設計:** [クラスモジュール設計書.md](file:///home/fumiaki/devspace/asset-navigator/docs/05_class_module/%E3%82%AF%E3%83%A9%E3%82%B9%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
+* **非機能要件・セキュリティ:** [非機能設計書.md](file:///home/fumiaki/devspace/asset-navigator/docs/08_nonfunctional/%E9%9D%9E%E6%A9%9F%E8%83%BD%E8%A8%AD%E8%A8%88%E6%9B%B8.md)
 
 ---
 
