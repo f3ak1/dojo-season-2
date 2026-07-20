@@ -15,7 +15,7 @@ DB 構成
 import os
 
 os.environ["DATABASE_URL"] = "sqlite:///./verify_test.db"
-os.environ["APP_API_KEY"] = ""
+os.environ["APP_API_KEY"] = "test-api-key"
 
 import pytest
 from datetime import date, timedelta
@@ -108,7 +108,7 @@ def client(db):
             pass
 
     app.dependency_overrides[get_db] = override_get_db
-    yield TestClient(app)
+    yield TestClient(app, headers={"X-API-Key": "test-api-key"})
     app.dependency_overrides.clear()
 
 

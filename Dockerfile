@@ -33,7 +33,7 @@ COPY backend/alembic.ini ./
 COPY --from=frontend-builder /app/dist ./static
 
 # Ensure the database directory exists
-RUN mkdir -p /app/data && chmod 777 /app/data
+RUN mkdir -p /app/data && chmod 755 /app/data
 COPY backend/app.db /app/data/navigator.db
 
 # Environment configuration
