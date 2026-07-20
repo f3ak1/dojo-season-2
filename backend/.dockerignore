@@ -1,0 +1,24 @@
+.env
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.coverage
+.git
+.gitignore
+*.db
+*.sqlite
+
+# キャッシュ
+.mypy_cache
+.ruff_cache
+
+# テスト・レポート
+tests
+htmlcov
+
+# データベースバックアップ
+*.db.backup_*
