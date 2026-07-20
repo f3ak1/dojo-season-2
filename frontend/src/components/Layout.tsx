@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store/useStore';
 import { client } from '@/api/client';
-import { 
-  Briefcase, 
-  Settings as SettingsIcon, 
-  Sun, 
-  Moon 
+import {
+  Briefcase,
+  Settings as SettingsIcon,
+  Sun,
+  Moon,
+  LogOut
 } from 'lucide-react';
 
 interface LayoutProps {
@@ -14,9 +15,15 @@ interface LayoutProps {
 }
 
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const { theme, toggleTheme } = useStore();
+  const { theme, toggleTheme, setApiKey } = useStore();
   const location = useLocation();
+  const navigate = useNavigate();
   const isPortfolio = location.pathname.startsWith('/portfolio');
+
+  const handleLogout = () => {
+    setApiKey('');
+    navigate('/login', { replace: true });
+  };
   const [backendVersion, setBackendVersion] = useState<string>('');
 
   useEffect(() => {
@@ -95,6 +102,14 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <span className="text-xs uppercase bg-border px-2 py-0.5 rounded text-foreground font-mono">
               {theme}
             </span>
+          </button>
+
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-3 w-full px-4 py-3 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-200"
+          >
+            <LogOut className="h-5 w-5" />
+            <span>ログアウト</span>
           </button>
 
           <div className="px-4 text-xs text-muted-foreground/60 font-mono space-y-0.5">

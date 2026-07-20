@@ -41,6 +41,12 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     } catch {
       errorData = null;
     }
+
+    if ((response.status === 401 || response.status === 403) && window.location.pathname !== '/login') {
+      useStore.getState().setApiKey('');
+      window.location.href = '/login';
+    }
+
     throw new ApiError(
       response.status,
       errorData?.detail || response.statusText || 'API Request Failed',

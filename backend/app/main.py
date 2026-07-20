@@ -1,11 +1,12 @@
 from contextlib import asynccontextmanager
 import os
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, FileResponse
 
-from app.api import portfolio, bridge, export, accounts
+from app.api import portfolio, bridge, export, accounts, auth
+from app.core.auth import verify_api_key
 from app.core.database import Base, engine
 from app.core.scheduler import init_scheduler, shutdown_scheduler
 from sqlalchemy.exc import IntegrityError
@@ -55,10 +56,17 @@ app.add_middleware(
 )
 
 # Register API Routers
-app.include_router(portfolio.router, tags=["Portfolio"])
-app.include_router(bridge.router, tags=["Bridge"])
+app.include_router(
+    portfolio.router, tags=["Portfolio"], dependencies=[Depends(verify_api_key)]
+)
+app.include_router(
+    bridge.router, tags=["Bridge"], dependencies=[Depends(verify_api_key)]
+)
 app.include_router(export.router, tags=["Data Sync"])
-app.include_router(accounts.router, tags=["Accounts"])
+app.include_router(
+    accounts.router, tags=["Accounts"], dependencies=[Depends(verify_api_key)]
+)
+app.include_router(auth.router)
 
 
 # Dynamic static files directory resolution
