@@ -294,9 +294,7 @@
 | P-23 | POST | /api/prices/import/confirm | `List[PriceImportConfirmRow]` | `{status, imported_count}` | |
 | P-24 | GET | /api/rates | — | `List[ExchangeRateOut]` | |
 | P-25 | GET | /api/rates/usd_jpy | クエリ: `date` | `{"rate": float}` | |
-| P-26 | POST | /api/rates/fetch | — | `{status, message}` | |
 | P-27 | GET | /api/indices | — | `List[MarketIndex]` | |
-| P-28 | POST | /api/indices/fetch | — | `{status, message}` | |
 
 #### Transactions (`portfolio/transactions.py`)
 
