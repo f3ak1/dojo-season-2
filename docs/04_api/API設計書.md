@@ -211,59 +211,6 @@
 
 ---
 
-### 3.3 Bridge スキーマ（`schemas/bridge.py`）
-
-#### AllocationSnapshot
-
-**`AllocationSnapshotOut`（GET /api/allocation/snapshot）**
-
-| フィールド | 型 | 説明 |
-|-----------|---|------|
-| id | int | |
-| snapshot_date | date | |
-| total_value_jpy | Decimal | 総資産評価額（円） |
-| actual_stock_pct | Decimal | 株式実績比率（%） |
-| actual_bond_pct | Decimal | 債券実績比率（%） |
-| actual_reit_pct | Decimal | REIT実績比率（%） |
-| actual_gold_pct | Decimal | ゴールド実績比率（%） |
-| actual_fund_pct | Decimal | ファンド実績比率（%） |
-| actual_jpy_pct | Decimal | JPY実績比率（%） |
-| actual_usd_pct | Decimal | USD実績比率（%） |
-| target_allocation_id | int | 比較元目標アロケーションID |
-| gap_stock_pct | Decimal | 株式乖離（実績 - 目標） |
-| gap_bond_pct | Decimal | 債券乖離 |
-| gap_reit_pct | Decimal | REIT乖離 |
-| gap_gold_pct | Decimal | ゴールド乖離 |
-| gap_fund_pct | Decimal | ファンド乖離 |
-| gap_jpy_pct | Decimal | JPY乖離 |
-| gap_usd_pct | Decimal | USD乖離 |
-| alert_level | str | `"none"/"low"/"medium"/"high"` |
-| created_at | datetime | |
-
----
-
-#### RebalanceOrder
-
-**`RebalanceOrderOut`（GET /api/rebalance/orders）**
-
-| フィールド | 型 | 説明 |
-|-----------|---|------|
-| id | int | |
-| plan_id | int | 投資計画ID |
-| security_id | int\|None | 対象銘柄ID（未確定時null） |
-| order_type | str | `"buy"/"sell"` |
-| asset_class | str | `"stock"/"bond"/"fund"` |
-| currency | str | `"JPY"/"USD"` |
-| recommended_amount_jpy | Decimal | 推奨金額（円） |
-| priority | str | `"high"/"medium"/"low"` |
-| reason | str | 指示理由 |
-| status | str | `"pending"/"in_progress"/"completed"/"cancelled"` |
-| transaction_id | int\|None | 完了後に連携された取引ID |
-| target_date | date\|None | 目標実行日 |
-| created_at | datetime | |
-
----
-
 ## 4. エンドポイント一覧
 
 ### Auth（`/api/auth`）— `app/api/auth.py`
@@ -353,19 +300,6 @@
 
 ---
 
-### Bridge（`/api`）— `app/api/bridge.py`
-
-| # | メソッド | パス | リクエストスキーマ | レスポンススキーマ |
-|---|---------|------|--------------|--------------|
-| B-01 | GET | /api/allocation/snapshot | — | `AllocationSnapshotOut`\|null |
-| B-02 | POST | /api/allocation/snapshot | クエリ: `snapshot_date=date` | `AllocationSnapshotOut` |
-| B-03 | GET | /api/allocation/gap | — | `{snapshot_date, total_value_jpy, alert_level, gaps}` |
-| B-04 | GET | /api/rebalance/orders | クエリ: `status`, skip/limit | `List[RebalanceOrderOut]` |
-| B-05 | POST | /api/rebalance/orders/generate | クエリ: `snapshot_date=date` | `List[RebalanceOrderOut]` |
-| B-06 | PATCH | /api/rebalance/orders/{id}/execute | クエリ: `transaction_id=int` | `RebalanceOrderOut` |
-
----
-
 ### Accounts（`/api/accounts`）— `app/api/accounts.py`
 
 | # | メソッド | パス | リクエストスキーマ | レスポンススキーマ |
@@ -409,24 +343,7 @@
 ]
 ```
 
-### GET /api/allocation/gap
 
-```json
-{
-  "snapshot_date": "2026-06-20", "total_value_jpy": 5000000, "alert_level": "medium",
-  "gaps": {
-    "stock": {"actual": 62.5, "target": 60.0, "gap": 2.5},
-    "bond":  {"actual": 18.0, "target": 20.0, "gap": -2.0},
-    "reit":  {"actual": 10.0, "target": 10.0, "gap": 0.0},
-    "gold":  {"actual": 5.5,  "target": 5.0,  "gap": 0.5},
-    "fund":  {"actual": 4.0,  "target": 5.0,  "gap": -1.0},
-    "jpy":   {"actual": 68.0, "target": 70.0, "gap": -2.0},
-    "usd":   {"actual": 32.0, "target": 30.0, "gap": 2.0}
-  }
-}
-```
-
----
 
 ## 6. CSVインポート仕様
 

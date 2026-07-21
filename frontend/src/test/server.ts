@@ -268,17 +268,6 @@ export const handlers = [
   }),
 
 
-  // Allocation Gap
-  http.get('*/api/allocation/gap', () => {
-    return HttpResponse.json({
-      snapshot_date: '2026-06-27',
-      total_value_jpy: 250000,
-      alert_level: 'info',
-      gaps: {
-        stock: { actual: 100.0, target: 50.0, gap: 50.0 },
-      },
-    });
-  }),
 ];
 
 export const server = setupServer(...handlers);

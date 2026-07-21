@@ -209,18 +209,7 @@ export const BatchSettings: React.FC<SystemSettingsProps> = ({ showNotification 
             )}
           </button>
 
-          <button
-            onClick={() => handleRunBatch('アロケーション履歴作成', '/api/allocation/snapshot')}
-            disabled={runningBatch !== null}
-            className="flex items-center justify-center gap-2 px-4 py-4 text-xs font-bold bg-muted/40 hover:bg-muted text-foreground border border-border/40 rounded-xl transition-all cursor-pointer disabled:opacity-50 min-h-[70px]"
-          >
-            <span>アロケーション履歴</span>
-            {runningBatch === 'アロケーション履歴作成' ? (
-              <Loader2 className="h-4 w-4 animate-spin text-emerald-500" />
-            ) : (
-              <Play className="h-3.5 w-3.5 text-muted-foreground" />
-            )}
-          </button>
+
         </div>
       </div>
     </div>

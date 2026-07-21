@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, FileResponse
 
-from app.api import portfolio, bridge, export, accounts, auth
+from app.api import portfolio, export, accounts, auth
 from app.core.auth import verify_api_key
 from app.core.database import Base, engine
 from app.core.scheduler import init_scheduler, shutdown_scheduler
@@ -58,9 +58,6 @@ app.add_middleware(
 # Register API Routers
 app.include_router(
     portfolio.router, tags=["Portfolio"], dependencies=[Depends(verify_api_key)]
-)
-app.include_router(
-    bridge.router, tags=["Bridge"], dependencies=[Depends(verify_api_key)]
 )
 app.include_router(export.router, tags=["Data Sync"])
 app.include_router(
