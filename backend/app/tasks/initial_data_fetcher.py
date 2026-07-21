@@ -240,27 +240,22 @@ def fetch_yfinance_financials(symbol: str) -> list[dict]:
         return []
 
 
-def run_initial_data_fetch(db: Session, security_id: int):
+def run_financial_data_fetch(db: Session, security_id: int) -> dict:
     sec = db.get(Security, security_id)
     if not sec:
-        logger.error(f"Security with ID {security_id} not found for initial fetch")
-        return
+        logger.error(f"Security with ID {security_id} not found for financial fetch")
+        return {"status": "error", "message": f"Security ID {security_id} not found", "count": 0}
 
-    logger.info(f"Running initial data fetch for {sec.symbol}")
-
-    # 1. Fetch Prices, Dividends, Splits (calls price_fetcher)
-    run_price_fetcher(db, security_id=sec.id)
-
-    # 2. Fetch Financial Data
+    logger.info(f"Fetching financial data for {sec.symbol}")
     fin_records = fetch_yfinance_financials(sec.symbol)
 
-    # If no financials returned, do not generate mock data but log a warning (as per review)
     if not fin_records:
         logger.warning(
             f"No financial records fetched from yfinance for {sec.symbol}. Skipping financial data creation."
         )
+        return {"status": "warning", "message": f"No financial records fetched for {sec.symbol}", "count": 0}
 
-    # Save financials
+    count = 0
     for rec in fin_records:
         exists = (
             db.query(FinancialData)
@@ -274,12 +269,30 @@ def run_initial_data_fetch(db: Session, security_id: int):
         )
 
         if exists:
-            # Update existing record values and timestamp
             for k, v in rec.items():
                 setattr(exists, k, v)
             exists.last_fetched_at = datetime.now(timezone.utc)
         else:
             fin = FinancialData(security_id=sec.id, **rec, source="yahoo")
             db.add(fin)
+        count += 1
+
     db.commit()
-    logger.info(f"Initial data fetch completed for {sec.symbol}")
+    logger.info(f"Financial data fetch completed for {sec.symbol} ({count} records saved)")
+    return {"status": "success", "message": f"Financial data updated for {sec.symbol}", "count": count}
+
+
+def run_initial_data_fetch(db: Session, security_id: int):
+    sec = db.get(Security, security_id)
+    if not sec:
+        logger.error(f"Security with ID {security_id} not found for initial fetch")
+        return
+
+    logger.info(f"Running initial data fetch for {sec.symbol}")
+
+    # 1. Fetch Prices, Dividends, Splits (calls price_fetcher)
+    run_price_fetcher(db, security_id=sec.id)
+
+    # 2. Fetch Financial Data
+    run_financial_data_fetch(db, security_id=sec.id)
+

@@ -1051,3 +1051,50 @@ def test_background_fetch_prices_logging(caplog):
                 "Failed to fetch all security prices" in record.message
                 for record in caplog.records
             )
+
+
+def test_fetch_rates_endpoint(client: TestClient):
+    """POST /api/rates/fetch が正常に 200 を返すことを検証"""
+    from unittest.mock import patch
+
+    with patch(
+        "app.api.portfolio.securities.run_exchange_rate_fetcher",
+        return_value={"status": "success", "added": 1, "updated": 0},
+    ):
+        res = client.post("/api/rates/fetch")
+        assert res.status_code == 200
+        data = res.json()
+        assert data["status"] == "success"
+        assert "為替レート" in data["message"]
+
+
+def test_fetch_indices_endpoint(client: TestClient):
+    """POST /api/indices/fetch が正常に 200 を返すことを検証"""
+    from unittest.mock import patch
+
+    with patch(
+        "app.api.portfolio.securities.run_index_fetcher",
+        return_value={"status": "success", "added": 4, "updated": 0},
+    ):
+        res = client.post("/api/indices/fetch")
+        assert res.status_code == 200
+        data = res.json()
+        assert data["status"] == "success"
+        assert "主要指標" in data["message"]
+
+
+def test_fetch_financials_endpoint(client: TestClient):
+    """POST /api/research/financials/fetch が正常に 200 を返すことを検証"""
+    from unittest.mock import patch
+
+    with patch(
+        "app.api.portfolio.securities.run_financial_data_fetch",
+        return_value={"status": "success", "message": "Updated", "count": 2},
+    ):
+        res = client.post("/api/research/financials/fetch?security_id=1")
+        assert res.status_code == 200
+        data = res.json()
+        assert data["status"] == "success"
+        assert "財務データ" in data["message"]
+
+

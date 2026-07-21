@@ -23,6 +23,9 @@ from app.services.portfolio_service import (
 )
 from app.services.csv_import_service import parse_prices_csv
 from app.tasks.price_fetcher import run_price_fetcher
+from app.tasks.import_exchange_rates import run_exchange_rate_fetcher
+from app.tasks.index_fetcher import run_index_fetcher
+from app.tasks.initial_data_fetcher import run_financial_data_fetch
 from app.utils.csv_export import generate_csv_response
 
 router = APIRouter()
@@ -333,3 +336,59 @@ def get_usd_jpy_rate(
 def list_indices(db: Session = Depends(get_db)):
     indices = db.query(MarketIndex).order_by(MarketIndex.index_date.desc()).all()
     return indices
+
+
+@router.post("/rates/fetch")
+def fetch_rates(db: Session = Depends(get_db)):
+    try:
+        res = run_exchange_rate_fetcher(db=db)
+        return {
+            "status": "success",
+            "message": "為替レートデータの取得が完了しました。",
+            "details": res,
+        }
+    except Exception as e:
+        logger.exception("Failed to fetch exchange rates")
+        raise HTTPException(
+            status_code=500, detail=f"為替レート取得に失敗しました: {str(e)}"
+        )
+
+
+@router.post("/indices/fetch")
+def fetch_indices(db: Session = Depends(get_db)):
+    try:
+        res = run_index_fetcher(db=db)
+        return {
+            "status": "success",
+            "message": "主要指標データの取得が完了しました。",
+            "details": res,
+        }
+    except Exception as e:
+        logger.exception("Failed to fetch market indices")
+        raise HTTPException(
+            status_code=500, detail=f"主要指標取得に失敗しました: {str(e)}"
+        )
+
+
+@router.post("/research/financials/fetch")
+def fetch_financials(
+    security_id: int = Query(..., ge=1), db: Session = Depends(get_db)
+):
+    try:
+        res = run_financial_data_fetch(db, security_id)
+        if res.get("status") == "error":
+            raise HTTPException(status_code=404, detail=res.get("message"))
+        return {
+            "status": "success",
+            "message": "財務データの取得が完了しました。",
+            "details": res,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception(f"Failed to fetch financials for security_id={security_id}")
+        raise HTTPException(
+            status_code=500, detail=f"財務データ取得に失敗しました: {str(e)}"
+        )
+
+
