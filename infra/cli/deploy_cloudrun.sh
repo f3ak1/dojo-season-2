@@ -66,6 +66,7 @@ gcloud run deploy "$SERVICE_NAME" \
     --memory=512Mi \
     --cpu=1 \
     --max-instances=1 \
+    --concurrency=5 \
     --set-env-vars="APP_API_KEY=${APP_API_KEY}" \
     --project="$PROJECT_ID"
 
