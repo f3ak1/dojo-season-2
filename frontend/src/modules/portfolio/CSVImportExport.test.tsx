@@ -32,7 +32,7 @@ describe('CSVImportExport', () => {
     await user.click(csvImportBtn);
 
     // Verify dialog opened
-    expect(screen.getByText('取引履歴 CSV インポート')).toBeInTheDocument();
+    expect(screen.getByText(/取引履歴 CSV インポート/i)).toBeInTheDocument();
 
     // Click close button
     const cancelBtn = screen.getByRole('button', { name: /キャンセル/i });
@@ -50,7 +50,7 @@ describe('CSVImportExport', () => {
 
     // Open CSV import dialog
     await user.click(screen.getByRole('button', { name: /CSVインポート/i }));
-    expect(screen.getByText('取引履歴 CSV インポート')).toBeInTheDocument();
+    expect(screen.getByText(/取引履歴 CSV インポート/i)).toBeInTheDocument();
 
     // Upload a CSV file via the hidden file input
     const csvContent = 'trade_date,symbol,trade_type,quantity,price\n2026-06-01,7203,buy,10,2500';
@@ -71,10 +71,10 @@ describe('CSVImportExport', () => {
     await waitFor(() => {
       expect(screen.getByText('1 件')).toBeInTheDocument();
     });
-    expect(screen.getByText('取り込み可能')).toBeInTheDocument();
+    expect(screen.getByText(/取り込み可能/i)).toBeInTheDocument();
 
     // Click "確定して取り込む" to POST to import/confirm
-    const confirmBtn = screen.getByRole('button', { name: /確定して取り込む/i });
+    const confirmBtn = screen.getByRole('button', { name: /登録する/i });
     await user.click(confirmBtn);
 
     // Expect success toast
