@@ -267,20 +267,6 @@ export const handlers = [
     }, { status: 201 });
   }),
 
-  // Advisory Profile (404 initially)
-  http.get('*/api/advisory/profile', () => {
-    return new HttpResponse(null, { status: 404 });
-  }),
-
-  // Advisory Target Allocation (404 initially)
-  http.get('*/api/advisory/target-allocation', () => {
-    return new HttpResponse(null, { status: 404 });
-  }),
-
-  // Advisory Plan (empty initially)
-  http.get('*/api/advisory/plan', () => {
-    return HttpResponse.json([]);
-  }),
 
   // Allocation Gap
   http.get('*/api/allocation/gap', () => {

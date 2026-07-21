@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI):
 app_version = "1.4.0"
 app = FastAPI(
     title="Personal Investment Management Integration System API",
-    description="Backend services for Portfolio, Bridge, Research, and Advisory modules.",
+    description="Backend services for Portfolio, Bridge, and Research modules.",
     version=app_version,
     lifespan=lifespan,
 )
