@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |------|------|
-| 文書バージョン | 1.3.0 |
+| 文書バージョン | 1.4.0 |
 | 作成日 | 2026-06-20 |
 | 作成者 | （リバースエンジニアリング） |
-| 最終更新日 | 2026-07-20 |
+| 最終更新日 | 2026-07-21 |
 
 ---
 
@@ -13,10 +13,11 @@
 
 | 項目 | 内容 |
 |------|------|
-| DBMS | SQLite（開発）/ PostgreSQL互換 |
-| ORM | SQLAlchemy 2.x（Mapped API） |
-| マイグレーションツール | Alembic |
-| 接続設定 | `backend/app/core/database.py` |
+| DBMS | SQLite 3（ローカル: `backend/app.db` / Docker: `/app/data/navigator.db`）/ PostgreSQL互換 |
+| ORM | SQLAlchemy 2.0.50（Mapped API） |
+| マイグレーションツール | Alembic 1.18.4 |
+| 接続設定 | `backend/app/core/database.py`（環境変数 `DATABASE_URL`） |
+
 
 ---
 

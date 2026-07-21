@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 |------|------|
-| 文書バージョン | 1.3.0 |
+| 文書バージョン | 1.4.0 |
 | 作成日 | 2026-06-20 |
 | 作成者 | （リバースエンジニアリング） |
-| 最終更新日 | 2026-07-20 |
+| 最終更新日 | 2026-07-21 |
 
 ---
 
@@ -13,10 +13,10 @@
 
 | 項目 | 内容 |
 |------|------|
-| ベースURL | `http://localhost:8000` |
-| フレームワーク | FastAPI |
+| ベースURL | `http://localhost:8000`（Docker / Cloud Run環境では Port 8080） |
+| フレームワーク | FastAPI 0.136.3 |
 | スキーマ定義 | Pydantic v2（`BaseModel` + `ConfigDict(from_attributes=True)`） |
-| 認証方式 | 環境変数 `APP_API_KEY` 設定時に APIキー認証を有効化（`X-API-Key` ヘッダーまたは `api_key` クエリパラメータによる認証）。フロントエンドからは `api/client.ts` が `X-API-Key` ヘッダーを送信。 |
+| 認証方式 | 環境変数 `APP_API_KEY` 設定時に APIキー認証を有効化（`X-API-Key` ヘッダーによる認証）。フロントエンドからは `api/client.ts` が `X-API-Key` ヘッダーを自動付与。 |
 | データ形式 | JSON（一部CSVストリーミング・ZIPダウンロードあり） |
 | 文字コード | UTF-8 |
 | OpenAPI UI | `http://localhost:8000/docs` |
@@ -29,9 +29,10 @@
 
 | コード | 意味 | 発生条件 |
 |-------|------|--------|
-| 200 | 成功 | GET / PUT / PATCH / DELETE |
-| 201 | 作成成功 | POST /api/accounts |
+| 200 | 成功 | GET / PUT / PATCH / DELETE / POST（データ取得・更新） |
+| 201 | 作成成功 | POST /api/transactions, POST /api/accounts 等 |
 | 400 | リクエスト不正 | DB制約違反・業務ルール違反 |
+| 403 | 認証失敗 / 拒否 | APIキー未設定・不一致（`verify_api_key`） |
 | 404 | リソース未発見 | 指定IDが存在しない |
 | 422 | バリデーションエラー | Pydanticスキーマ違反 |
 | 500 | サーバー内部エラー | 予期しない例外 |
@@ -72,7 +73,15 @@
 
 ## 3. スキーマ定義（Pydantic）
 
-### 3.1 Portfolio スキーマ（`schemas/portfolio.py`）
+### 3.1 Auth スキーマ
+
+**`GET /api/auth/verify`**
+- リクエスト: ヘッダー `X-API-Key`
+- レスポンス: `{"status": "ok"}` （認証失敗時は 403 Forbidden）
+
+---
+
+### 3.2 Portfolio スキーマ（`schemas/portfolio.py`）
 
 #### Security（銘柄）
 
@@ -200,9 +209,9 @@
 | date | date | ○ | |
 | close_price | Decimal | ○ | gt=0 |
 
+---
 
-
-### 3.4 Bridge スキーマ（`schemas/bridge.py`）
+### 3.3 Bridge スキーマ（`schemas/bridge.py`）
 
 #### AllocationSnapshot
 
@@ -257,7 +266,17 @@
 
 ## 4. エンドポイント一覧
 
-### Portfolio（`/api`）— `api/portfolio.py`
+### Auth（`/api/auth`）— `app/api/auth.py`
+
+| # | メソッド | パス | リクエスト | レスポンス | 概要 |
+|---|---------|------|-----------|-----------|------|
+| A-01 | GET | /api/auth/verify | ヘッダー: `X-API-Key` | `{"status": "ok"}` | APIキーの有効性を検証（不正時403） |
+
+---
+
+### Portfolio（`/api`）— `app/api/portfolio/` (分割モジュール)
+
+#### Securities & Prices (`portfolio/securities.py`)
 
 | # | メソッド | パス | リクエストスキーマ | レスポンススキーマ | CSV対応 |
 |---|---------|------|--------------|--------------|--------|
@@ -269,17 +288,6 @@
 | P-06 | GET | /api/securities/{id}/overview | — | カスタムJSON | |
 | P-07 | GET | /api/securities/{id}/fetch-status | — | `{"status","latest_date"}` | |
 | P-08 | POST | /api/securities/{id}/fetch | クエリ: `force=bool` | `{"status","message"}` | |
-| P-09 | GET | /api/transactions | クエリパラメータ | `TransactionPageOut` | ○ |
-| P-10 | POST | /api/transactions | `TransactionCreate` | `TransactionOut` | |
-| P-11 | GET | /api/transactions/{id} | — | `TransactionOut` | |
-| P-12 | PUT | /api/transactions/{id} | `TransactionUpdate` | `TransactionOut` | |
-| P-13 | DELETE | /api/transactions/{id} | — | `{"status","message"}` | |
-| P-14 | POST | /api/transactions/import/preview | CSV file | `{valid_rows, errors, duplicates}` | |
-| P-15 | POST | /api/transactions/import/confirm | `List[TransactionImportConfirmRow]` | `{status, imported_count, errors}` | |
-| P-16 | GET | /api/portfolio/holdings | クエリ: `date`, `format` | `List[HoldingItem]` | ○ |
-| P-17 | GET | /api/portfolio/summary | — | `{total_value_jpy, asset_classes, currencies, markets}` | |
-| P-18 | GET | /api/portfolio/pnl | — | `{unrealized_pnl_jpy, realized_pnl_jpy, total_pnl_jpy}` | |
-| P-19 | GET | /api/portfolio/history | クエリ: `days=int` | カスタムJSON | |
 | P-20 | GET | /api/prices/{security_id} | クエリ: skip/limit | `List[{date, close_price, source}]` | |
 | P-21 | POST | /api/prices/fetch | クエリ: `force=bool` | NDJSONストリーミング | |
 | P-22 | POST | /api/prices/import/preview | CSV file | `{valid_rows, errors, overwrites}` | |
@@ -289,6 +297,32 @@
 | P-26 | POST | /api/rates/fetch | — | `{status, message}` | |
 | P-27 | GET | /api/indices | — | `List[MarketIndex]` | |
 | P-28 | POST | /api/indices/fetch | — | `{status, message}` | |
+
+#### Transactions (`portfolio/transactions.py`)
+
+| # | メソッド | パス | リクエストスキーマ | レスポンススキーマ | CSV対応 |
+|---|---------|------|--------------|--------------|--------|
+| P-09 | GET | /api/transactions | クエリパラメータ | `TransactionPageOut` | ○ |
+| P-10 | POST | /api/transactions | `TransactionCreate` | `TransactionOut` | |
+| P-11 | GET | /api/transactions/{id} | — | `TransactionOut` | |
+| P-12 | PUT | /api/transactions/{id} | `TransactionUpdate` | `TransactionOut` | |
+| P-13 | DELETE | /api/transactions/{id} | — | `{"status","message"}` | |
+| P-14 | POST | /api/transactions/import/preview | CSV file | `{valid_rows, errors, duplicates}` | |
+| P-15 | POST | /api/transactions/import/confirm | `List[TransactionImportConfirmRow]` | `{status, imported_count, errors}` | |
+
+#### Holdings (`portfolio/holdings.py`)
+
+| # | メソッド | パス | リクエストスキーマ | レスポンススキーマ | CSV対応 |
+|---|---------|------|--------------|--------------|--------|
+| P-16 | GET | /api/portfolio/holdings | クエリ: `date`, `format` | `List[HoldingItem]` | ○ |
+| P-17 | GET | /api/portfolio/summary | — | `{total_value_jpy, asset_classes, currencies, markets}` | |
+| P-18 | GET | /api/portfolio/pnl | — | `{unrealized_pnl_jpy, realized_pnl_jpy, total_pnl_jpy}` | |
+| P-19 | GET | /api/portfolio/history | クエリ: `days=int` | カスタムJSON | |
+
+#### Dividends (`portfolio/dividends.py`)
+
+| # | メソッド | パス | リクエストスキーマ | レスポンススキーマ | CSV対応 |
+|---|---------|------|--------------|--------------|--------|
 | P-29 | GET | /api/dividends | クエリパラメータ | `DividendPageOut` | ○ |
 | P-30 | POST | /api/dividends | `DividendCreate` | `DividendOut` | |
 | P-31 | PUT | /api/dividends/{id} | `DividendUpdate` | `DividendOut` | |
@@ -297,10 +331,20 @@
 | P-34 | GET | /api/dividends/summary | クエリ: `tag_id`, `is_received` | `{annual, monthly}` | |
 | P-35 | POST | /api/dividends/import/preview | CSV file | `{valid_rows, errors, duplicates}` | |
 | P-36 | POST | /api/dividends/import/confirm | `List[Dict]` | `{status, imported_count}` | |
+
+#### Corporate Actions (`portfolio/corporate_actions.py`)
+
+| # | メソッド | パス | リクエストスキーマ | レスポンススキーマ | CSV対応 |
+|---|---------|------|--------------|--------------|--------|
 | P-37 | GET | /api/corporate-actions | クエリ: `status`, `q`, `format` | `CorporateActionPageOut` | ○ |
 | P-38 | POST | /api/corporate-actions | `CorporateActionCreate` | `CorporateActionOut` | |
 | P-39 | PATCH | /api/corporate-actions/{id}/apply | — | `CorporateActionOut` | |
 | P-40 | PATCH | /api/corporate-actions/{id}/cancel | — | `CorporateActionOut` | |
+
+#### Settings & Tags (`portfolio/settings_tags.py`)
+
+| # | メソッド | パス | リクエストスキーマ | レスポンススキーマ | CSV対応 |
+|---|---------|------|--------------|--------------|--------|
 | P-41 | GET | /api/settings | — | `List[AppSettingOut]` | |
 | P-42 | GET | /api/settings/{key} | — | `AppSettingOut` | |
 | P-43 | PUT | /api/settings | `Dict[str, str]` | `{status, message}` | |
@@ -309,9 +353,9 @@
 | P-46 | PUT | /api/tags/{id} | `TagCreate` | `TagOut` | |
 | P-47 | DELETE | /api/tags/{id} | — | `{status, message}` | |
 
+---
 
-
-### Bridge（`/api`）— `api/bridge.py`
+### Bridge（`/api`）— `app/api/bridge.py`
 
 | # | メソッド | パス | リクエストスキーマ | レスポンススキーマ |
 |---|---------|------|--------------|--------------|
@@ -322,7 +366,9 @@
 | B-05 | POST | /api/rebalance/orders/generate | クエリ: `snapshot_date=date` | `List[RebalanceOrderOut]` |
 | B-06 | PATCH | /api/rebalance/orders/{id}/execute | クエリ: `transaction_id=int` | `RebalanceOrderOut` |
 
-### Accounts（`/api/accounts`）— `api/accounts.py`
+---
+
+### Accounts（`/api/accounts`）— `app/api/accounts.py`
 
 | # | メソッド | パス | リクエストスキーマ | レスポンススキーマ |
 |---|---------|------|--------------|--------------|
@@ -331,11 +377,13 @@
 | AC-03 | PUT | /api/accounts/{id} | `AccountUpdate` | `AccountOut` |
 | AC-04 | DELETE | /api/accounts/{id} | — | `{status, message}` |
 
-### Export（`/api`）— `api/export.py`（OpenAPIタグ: **Data Sync**）
+---
+
+### Export（`/api`）— `app/api/export.py`（OpenAPIタグ: **Data Sync**）
 
 > [!NOTE]
-> - Export/Importエンドポイントは、環境変数 `APP_API_KEY` 設定時に APIキー認証（ヘッダー `X-API-Key` またはクエリ `api_key`）が必要になります。
-> - `APP_API_KEY` には任意の秘密の文字列を設定できます。未設定または空の場合は、APIキー検証はスキップされ認証なしでアクセス可能です。
+> - Export/Importエンドポイントを含む全保護対象APIは、環境変数 `APP_API_KEY` 設定時に APIキー認証（ヘッダー `X-API-Key`）が必要になります。
+> - `APP_API_KEY` 未設定時は認証スキップ（ローカル開発用）となります。
 
 | # | メソッド | パス | 説明 | 制限事項 |
 |---|---------|------|------|------|
@@ -376,25 +424,6 @@
     "fund":  {"actual": 4.0,  "target": 5.0,  "gap": -1.0},
     "jpy":   {"actual": 68.0, "target": 70.0, "gap": -2.0},
     "usd":   {"actual": 32.0, "target": 30.0, "gap": 2.0}
-  }
-}
-```
-
-### GET /api/research/decisions/{id}
-
-```json
-{
-  "decision": {
-    "id": 1, "security_id": 1, "decision_date": "2024-06-01",
-    "decision_type": "buy", "rationale": "...", "status": "executed"
-  },
-  "linked_transactions": [
-    {"id": 5, "trade_date": "2024-06-03", "trade_type": "buy",
-     "quantity": 100, "price": 2480.0, "commission": 0.0}
-  ],
-  "performance": {
-    "latest_price": 2500.0, "total_quantity": 100,
-    "total_cost": 248000, "current_value": 250000, "pnl": 2000
   }
 }
 ```

@@ -22,11 +22,7 @@ React 19 + TypeScript + Vite + Tailwind CSS v4 + TanStack Query + Zustand で構
    - バックエンドの `/api/research/macro` に連動し、閾値を超過したマクロ経済指標のアラートを動的に表示。
    - 現在追跡中の投資テーマ（`/api/research/themes`）を一覧表示。
 
-4. **投資アドバイザリー (`AdvisoryPage`)**:
-   - リスクプロファイリング簡易入力ウィザードを搭載。年齢や年収、リスク許容度を選択して送信することで、実 API 経由でプロフィール（`/api/profile`）および推奨アロケーション（`/api/target-allocation/calculate`）を自動算出・保存。
-   - 目標配分と現在配分を並べて比較する Recharts BarChart を表示。
-
-5. **環境設定 (`SettingsPage`)**:
+4. **環境設定 (`SettingsPage`)**:
    - 国内配当税率、米国源泉徴収税率、キャピタルゲイン税率の設定および一括保存。
    - 口座マスタ管理（NISA口座含む）。
    - SQLite データベースファイルのエクスポートと復元、CSVからの価格データ一括インポート機能。
